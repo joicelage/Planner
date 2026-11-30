@@ -7,11 +7,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'">
 <meta name="theme-color" content="#1F3A5F">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Meu Dia">
+<meta name="apple-mobile-web-app-title" content="Meu Planner">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<title>Meu Dia · Planner</title>
+<title>Meu Planner</title>
 <style>
 :root{
   --bg:#F4F1EC; --card:#FFFFFF; --ink:#1B2430; --muted:#6B7480; --line:#E6E1D8;
@@ -27,7 +27,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.brand small{display:block;color:var(--muted);font-size:12.5px;letter-spacing:.02em}
 .brand h1{margin:0;font-size:24px;letter-spacing:-.02em}
 .ring{width:56px;height:56px;position:relative;flex:none}
 .ring svg{transform:rotate(-90deg)}
@@ -154,8 +154,8 @@ textarea.in{min-height:70px;resize:vertical}
 <div class="app">
   <header>
     <div class="brand">
-      <small id="giftLine">Um presente de</small>
-      <h1 id="title">Meu Dia</h1>
+      <small id="giftLine">By NNÓS Group - @nnosgroup</small>
+      <h1 id="title">Meu Planner</h1>
     </div>
     <div class="ring" id="ring"></div>
   </header>
@@ -273,7 +273,7 @@ textarea.in{min-height:70px;resize:vertical}
 <script>
 /* ===== PERSONALIZE AQUI ===== */
 const BRAND = {
-  empresa: "Sua Empresa",              // nome que aparece como "Um presente de ..."
+  assinatura: "By NNÓS Group - @nnosgroup",   // texto acima do título
   mensagem: "Obrigado pela parceria! Que seu dia renda muito. 💙",
   cor: "#1F3A5F"                       // cor principal do app
 };
@@ -309,7 +309,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800); }
 
 document.documentElement.style.setProperty("--brand", BRAND.cor);
-$("#giftLine").textContent = "Um presente de " + BRAND.empresa;
+$("#giftLine").textContent = BRAND.assinatura;
 $("#giftFoot").textContent = BRAND.mensagem;
 
 /* ---------- DIA ---------- */
@@ -460,7 +460,7 @@ const PRESETS=[["Foco 25",25,"Foco"],["Foco 50",50,"Foco"],["Pausa 5",5,"Pausa"]
 let tPreset=0, tLeft=25*60, tEnd=null, tInt=null;
 $("#tPresets").innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}" class="${i===0?"on":""}">${p[0]}</button>`).join("");
 $("#tPresets").onclick=e=>{const b=e.target.closest("button"); if(!b||tEnd)return; tPreset=+b.dataset.i; tLeft=PRESETS[tPreset][1]*60; [...$("#tPresets").children].forEach(c=>c.classList.toggle("on",c===b)); drawT();};
-function drawT(){ const s=Math.max(0,Math.round(tEnd?(tEnd-Date.now())/1000:tLeft)); $("#tClock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); $("#tMode").textContent=PRESETS[tPreset][2]+(tEnd?" em andamento":""); document.title=tEnd?$("#tClock").textContent+" · Meu Dia":"Meu Dia · Planner"; return s; }
+function drawT(){ const s=Math.max(0,Math.round(tEnd?(tEnd-Date.now())/1000:tLeft)); $("#tClock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); $("#tMode").textContent=PRESETS[tPreset][2]+(tEnd?" em andamento":""); document.title=tEnd?$("#tClock").textContent+" · Meu Planner":"Meu Planner"; return s; }
 $("#tStart").onclick=()=>{
   if(tEnd){ tLeft=Math.round((tEnd-Date.now())/1000); tEnd=null; clearInterval(tInt); $("#tStart").textContent="Continuar"; drawT(); return; }
   tEnd=Date.now()+tLeft*1000; $("#tStart").textContent="Pausar";
@@ -513,7 +513,7 @@ function openCat(c){
 }
 $("#exp").onclick=()=>{
   const blob=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="meu-dia-backup-"+todayKey()+".json"; document.body.appendChild(a); a.click(); a.remove();
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="meu-planner-backup-"+todayKey()+".json"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast("Cópia salva nos seus arquivos");
 };
 $("#imp").onclick=()=>$("#impFile").click();
@@ -524,7 +524,7 @@ $("#wipe").onclick=()=>{ if(confirm("Apagar todas as tarefas e categorias deste 
 if(!localStorage.getItem(KEY)){
   const t=todayKey();
   db.tasks.push(
-    {id:uid(),titulo:"Explorar o Meu Dia 👋",cat:"pes",pri:"media",hora:"",nota:"Toque no círculo para concluir. Toque no texto para editar.",data:t,feito:false},
+    {id:uid(),titulo:"Explorar o Meu Planner 👋",cat:"pes",pri:"media",hora:"",nota:"Toque no círculo para concluir. Toque no texto para editar.",data:t,feito:false},
     {id:uid(),titulo:"Revisar as prioridades da semana",cat:"pro",pri:"alta",hora:"09:00",nota:"",data:t,feito:false},
     {id:uid(),titulo:"Ligar para a família",cat:"fam",pri:"media",hora:"19:30",nota:"",data:t,feito:false}
   ); save();

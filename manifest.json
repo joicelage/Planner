@@ -1,6 +1,6 @@
 {
-  "name": "Meu Dia · Planner",
-  "short_name": "Meu Dia",
+  "name": "Meu Planner",
+  "short_name": "Meu Planner",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
