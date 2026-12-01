@@ -61,7 +61,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(env(safe-area-inset-bottom) + 82px);width:60px;height:60px;border-radius:20px;border:0;background:var(--brand);color:#fff;font-size:30px;box-shadow:0 8px 24px rgba(31,58,95,.35)}
 @media (prefers-color-scheme: dark){.fab{color:#12161C}}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1;max-width:110px;border:0;background:transparent;padding:10px 0 8px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button{flex:1;max-width:140px;border:0;background:transparent;padding:10px 0 8px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button span{font-size:21px;filter:grayscale(1);opacity:.7}
 nav.tabs button.on{color:var(--brand);font-weight:600}
 nav.tabs button.on span{filter:none;opacity:1}
@@ -91,6 +91,7 @@ textarea.in{min-height:70px;resize:vertical}
 .cat-row:last-child{border-bottom:0}
 .cat-row .em{font-size:22px;width:30px;text-align:center}
 .cat-row .nm{flex:1}
+.cat-row .more{border:0;background:transparent;color:var(--muted);font-size:20px;padding:0 4px;line-height:1}
 .cat-row .sw{width:22px;height:22px;border-radius:50%}
 .colors{display:flex;gap:8px;flex-wrap:wrap}
 .colors button{width:32px;height:32px;border-radius:50%;border:3px solid transparent}
@@ -190,7 +191,6 @@ textarea.in{min-height:70px;resize:vertical}
     <div class="list" id="list"></div>
   </section>
 
-  <!-- FOCO -->
   <section class="view" id="v-month">
     <div class="mhead">
       <button id="mPrev" aria-label="Mês anterior">‹</button>
@@ -218,38 +218,6 @@ textarea.in{min-height:70px;resize:vertical}
     <div class="list" id="nDone"></div>
   </section>
 
-  <section class="view" id="v-focus">
-    <div class="card timer">
-      <div class="mode" id="tMode">Foco</div>
-      <div class="big" id="tClock">25:00</div>
-      <div class="seg" style="justify-content:center;margin-bottom:14px" id="tPresets"></div>
-      <div class="row" style="justify-content:center">
-        <button class="btn" id="tStart" style="min-width:130px">Começar</button>
-        <button class="btn ghost" id="tReset">Zerar</button>
-      </div>
-    </div>
-    <div class="card">
-      <div style="font-weight:600;margin-bottom:6px">Como funciona</div>
-      <div style="font-size:14px;color:var(--muted)">Escolha um tempo de foco, deixe o celular de lado e trabalhe numa coisa só. Ao terminar, faça uma pausa curta. O celular vibra quando o tempo acaba (se estiver com a tela ligada).</div>
-    </div>
-  </section>
-
-  <!-- RESUMO -->
-  <section class="view" id="v-stats">
-    <div class="stat">
-      <div class="card"><b id="sWeek">0</b><span>concluídas<br>nos últimos 7 dias</span></div>
-      <div class="card"><b id="sStreak">0</b><span>dias seguidos<br>com tarefa feita</span></div>
-    </div>
-    <div class="card" style="margin-top:12px">
-      <div style="font-weight:600">Últimos 7 dias</div>
-      <div class="bars" id="bars"></div>
-    </div>
-    <div class="card">
-      <div style="font-weight:600;margin-bottom:8px">Por categoria (7 dias)</div>
-      <div id="byCat"></div>
-    </div>
-  </section>
-
   <!-- AJUSTES -->
   <section class="view" id="v-set">
     <div class="card">
@@ -268,13 +236,6 @@ textarea.in{min-height:70px;resize:vertical}
         <input type="file" id="impFile" accept="application/json,.json" hidden>
       </div>
     </div>
-    <div class="card">
-      <div style="font-weight:600;margin-bottom:8px">🔔 Lembretes</div>
-      <label class="f" style="margin-top:0">Avisar quanto tempo antes do compromisso</label>
-      <div class="seg" id="leadSeg"></div>
-      <div style="font-size:13.5px;color:var(--muted);margin:12px 0">Tarefas com horário ganham um alerta com som antes do compromisso. Importante: o aviso só toca com o app aberto (pode estar em segundo plano por pouco tempo). Com o app fechado, o celular não deixa ele tocar.</div>
-      <button class="btn ghost" id="notifBtn" style="width:100%">Permitir alertas na tela</button>
-    </div>
     <div class="card privacy">
       <span style="font-size:22px">🔒</span>
       <div><b style="color:var(--ink)">100% offline e privado.</b><br>Este app não tem servidor, não cria conta e é bloqueado para conexões com a internet. Tudo o que você escreve fica guardado apenas no seu celular.</div>
@@ -292,8 +253,6 @@ textarea.in{min-height:70px;resize:vertical}
   <button class="on" data-v="v-day"><span>📋</span>Dia</button>
   <button data-v="v-month"><span>🗓️</span>Mês</button>
   <button data-v="v-notes"><span>📝</span>Notas</button>
-  <button data-v="v-focus"><span>⏱️</span>Foco</button>
-  <button data-v="v-stats"><span>📊</span>Resumo</button>
   <button data-v="v-set"><span>⚙️</span>Ajustes</button>
 </nav>
 
@@ -448,7 +407,6 @@ function goTab(v){
   if(v==="v-notes") renderNotes();
   if(v==="v-day") renderDay();
   if(v==="v-month") renderMonth();
-  if(v==="v-stats") renderStats();
   if(v==="v-set") renderCats();
   window.scrollTo(0,0);
 }
@@ -560,42 +518,6 @@ function openDay(k){ cur=k; filter="all"; goTab("v-day"); }
 $("#mDays").onclick=e=>{ const b=e.target.closest("[data-day]"); if(b) openDay(b.dataset.day); };
 $("#mList").onclick=e=>{ const b=e.target.closest("[data-day]"); if(b) openDay(b.dataset.day); };
 
-/* ---------- FOCO ---------- */
-const PRESETS=[["Foco 25",25,"Foco"],["Foco 50",50,"Foco"],["Pausa 5",5,"Pausa"],["Pausa 15",15,"Pausa"]];
-let tPreset=0, tLeft=25*60, tEnd=null, tInt=null;
-$("#tPresets").innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}" class="${i===0?"on":""}">${p[0]}</button>`).join("");
-$("#tPresets").onclick=e=>{const b=e.target.closest("button"); if(!b||tEnd)return; tPreset=+b.dataset.i; tLeft=PRESETS[tPreset][1]*60; [...$("#tPresets").children].forEach(c=>c.classList.toggle("on",c===b)); drawT();};
-function drawT(){ const s=Math.max(0,Math.round(tEnd?(tEnd-Date.now())/1000:tLeft)); $("#tClock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); $("#tMode").textContent=PRESETS[tPreset][2]+(tEnd?" em andamento":""); document.title=tEnd?$("#tClock").textContent+" · Meu Planner":"Meu Planner"; return s; }
-$("#tStart").onclick=()=>{
-  if(tEnd){ tLeft=Math.round((tEnd-Date.now())/1000); tEnd=null; clearInterval(tInt); $("#tStart").textContent="Continuar"; drawT(); return; }
-  tEnd=Date.now()+tLeft*1000; $("#tStart").textContent="Pausar";
-  tInt=setInterval(()=>{ if(drawT()<=0){ clearInterval(tInt); tEnd=null; const p=PRESETS[tPreset];
-    if(p[2]==="Foco"){ const k=todayKey(); db.focus[k]=(db.focus[k]||0)+p[1]; save(); }
-    tLeft=p[1]*60; $("#tStart").textContent="Começar"; drawT(); if(navigator.vibrate) navigator.vibrate([300,150,300]);
-    toast(p[2]==="Foco"?"Foco concluído! Hora de uma pausa ☕":"Pausa encerrada. Bora! 🚀"); } },250);
-};
-$("#tReset").onclick=()=>{ clearInterval(tInt); tEnd=null; tLeft=PRESETS[tPreset][1]*60; $("#tStart").textContent="Começar"; drawT(); };
-
-/* ---------- RESUMO ---------- */
-function renderStats(){
-  const t=todayKey(), days=[...Array(7)].map((_,i)=>addDays(t,i-6));
-  const done=db.tasks.filter(x=>x.feito);
-  const per=days.map(d=>done.filter(x=>(x.feitoEm||x.data)===d).length);
-  $("#sWeek").textContent=per.reduce((a,b)=>a+b,0);
-  let st=0, d=t; const has=k=>done.some(x=>(x.feitoEm||x.data)===k);
-  if(!has(d)) d=addDays(d,-1);
-  while(has(d)){ st++; d=addDays(d,-1); }
-  $("#sStreak").textContent=st;
-  const mx=Math.max(1,...per);
-  $("#bars").innerHTML=days.map((k,i)=>`<div><span>${per[i]||""}</span><i style="height:${per[i]/mx*85}%"></i>${parseKey(k).toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")}</div>`).join("");
-  const recent=done.filter(x=>days.includes(x.feitoEm||x.data));
-  const rows=db.cats.map(c=>({c,n:recent.filter(x=>x.cat===c.id).length})).filter(r=>r.n).sort((a,b)=>b.n-a.n);
-  const tot=recent.length||1;
-  const foco=days.reduce((a,k)=>a+(db.focus[k]||0),0);
-  $("#byCat").innerHTML=(rows.length?rows.map(r=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between;font-size:14px"><span>${r.c.emoji} ${esc(r.c.nome)}</span><span style="color:var(--muted)">${r.n}</span></div><div style="height:8px;background:var(--line);border-radius:6px;margin-top:4px"><div style="height:100%;width:${r.n/tot*100}%;background:${r.c.cor};border-radius:6px"></div></div></div>`).join(""):`<div style="color:var(--muted);font-size:14px">Conclua algumas tarefas para ver o resumo.</div>`)
-    + (foco?`<div style="margin-top:14px;font-size:14px">⏱️ <b>${foco} min</b> de foco nos últimos 7 dias</div>`:"");
-}
-
 /* ---------- AJUSTES / CATEGORIAS ---------- */
 function renderCats(){
   $("#cats").innerHTML=db.cats.map(c=>`<div class="cat-row"><span class="em">${c.emoji}</span><span class="nm">${esc(c.nome)}</span><span class="sw" style="background:${c.cor}"></span><button class="more" data-cat="${c.id}">⋯</button></div>`).join("") || `<div style="color:var(--muted);font-size:14px;padding:8px 0">Nenhuma categoria.</div>`;
@@ -634,18 +556,9 @@ if(!localStorage.getItem(KEY)){
     {id:uid(),titulo:"Ligar para a família",cat:"fam",pri:"media",hora:"19:30",nota:"",data:t,feito:false}
   ); save();
 }
-renderDay(); drawT();
+renderDay();
 
 /* ---------- LEMBRETES ---------- */
-const LEADS=[5,10,15,30];
-function renderLead(){
-  $("#leadSeg").innerHTML=LEADS.map(m=>`<button data-m="${m}" class="${db.cfg.aviso===m?"on":""}">${m} min</button>`).join("");
-  const b=$("#notifBtn");
-  if(!("Notification" in window)) b.style.display="none";
-  else if(Notification.permission==="granted"){ b.textContent="✓ Alertas na tela permitidos"; b.disabled=true; }
-}
-$("#leadSeg").onclick=e=>{const b=e.target.closest("[data-m]"); if(!b)return; db.cfg.aviso=+b.dataset.m; save(); renderLead(); toast(`Aviso ${b.dataset.m} min antes`); resetAvisos(); checkAlarms(); };
-$("#notifBtn").onclick=()=>{ beep(true); if("Notification" in window) Notification.requestPermission().then(()=>renderLead()); };
 function resetAvisos(){ db.tasks.forEach(t=>{ if(!t.feito) delete t.avisado; }); save(); }
 
 let audioCtx=null;
@@ -683,7 +596,7 @@ function checkAlarms(){
   }
 }
 $("#alarmOk").onclick=()=>$("#alarm").classList.remove("on");
-renderLead(); checkAlarms(); setInterval(checkAlarms,15000);
+checkAlarms(); setInterval(checkAlarms,15000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkAlarms(); });
 
 /* Instala como app e funciona sem internet (só quando aberto a partir de um site https). Nenhum dado sai do aparelho. */
