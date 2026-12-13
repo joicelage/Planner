@@ -380,12 +380,18 @@ const DEFAULT_HABITS = [
   {id:"h-mus",emoji:"🎵",nome:"Ouvi uma música ou podcast",detalhe:"Qual?"}
 ];
 let db = load();
+/* remove os compromissos de exemplo que versões antigas salvaram (só os que não foram editados) */
+if(!db.cfg.semExemplos){
+  const EX=[["Explorar o Meu Planner 👋","pes",""],["Revisar as prioridades da semana","pro","09:00"],["Ligar para a família","fam","19:30"]];
+  db.tasks=db.tasks.filter(t=>!EX.some(([ti,c,h])=>t.titulo===ti&&t.cat===c&&(t.hora||"")===h));
+  db.cfg.semExemplos=true; try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
+}
 let cur = todayKey();
 let filter = "all";
 
 function load(){
   try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.tasks && d.cats){ d.cfg=Object.assign({aviso:10},d.cfg); d.focus=d.focus||{}; d.notes=d.notes||[]; d.habits=d.habits||DEFAULT_HABITS.map(h=>({...h})); d.hlog=d.hlog||{}; Object.values(d.hlog).forEach(day=>Object.values(day).forEach(r=>{ if(r&&r.txt!==undefined){ if(r.txt) r.itens=(r.itens||[]).concat(r.txt); delete r.txt; } })); d.hlog=d.hlog||{}; return d; } }catch(e){}
-  return {cats:DEFAULT_CATS.slice(), tasks:[], notes:[], habits:DEFAULT_HABITS.map(h=>({...h})), hlog:{}, focus:{}, cfg:{aviso:10}};
+  return {cats:DEFAULT_CATS.slice(), tasks:[], notes:[], habits:DEFAULT_HABITS.map(h=>({...h})), hlog:{}, focus:{}, cfg:{aviso:10,semExemplos:true}};
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast("Não foi possível salvar neste navegador"); } }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -897,8 +903,8 @@ $("#exp").onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast("Cópia salva nos seus arquivos");
 };
 $("#imp").onclick=()=>$("#impFile").click();
-$("#impFile").onchange=e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.tasks||!d.cats) throw 0; if(confirm("Substituir os dados atuais por esta cópia?")){ db=Object.assign({focus:{},notes:[],habits:DEFAULT_HABITS.map(h=>({...h})),hlog:{},cfg:{aviso:10}},d); save(); renderDay(); renderCats(); toast("Dados restaurados"); } }catch(err){ toast("Arquivo inválido"); } }; r.readAsText(f); e.target.value=""; };
-$("#wipe").onclick=()=>{ if(confirm("Apagar todas as tarefas e categorias deste aparelho? Não dá para desfazer.")){ db={cats:DEFAULT_CATS.slice(),tasks:[],notes:[],habits:DEFAULT_HABITS.map(h=>({...h})),hlog:{},focus:{},cfg:{aviso:10}}; save(); renderDay(); renderCats(); toast("Tudo limpo"); } };
+$("#impFile").onchange=e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.tasks||!d.cats) throw 0; if(confirm("Substituir os dados atuais por esta cópia?")){ db=Object.assign({focus:{},notes:[],habits:DEFAULT_HABITS.map(h=>({...h})),hlog:{},cfg:{aviso:10,semExemplos:true}},d); save(); renderDay(); renderCats(); toast("Dados restaurados"); } }catch(err){ toast("Arquivo inválido"); } }; r.readAsText(f); e.target.value=""; };
+$("#wipe").onclick=()=>{ if(confirm("Apagar todas as tarefas e categorias deste aparelho? Não dá para desfazer.")){ db={cats:DEFAULT_CATS.slice(),tasks:[],notes:[],habits:DEFAULT_HABITS.map(h=>({...h})),hlog:{},focus:{},cfg:{aviso:10,semExemplos:true}}; save(); renderDay(); renderCats(); toast("Tudo limpo"); } };
 
 renderDay();
 
@@ -944,7 +950,9 @@ checkAlarms(); setInterval(checkAlarms,15000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkAlarms(); });
 
 /* Instala como app e funciona sem internet (só quando aberto a partir de um site https). Nenhum dado sai do aparelho. */
-if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{});
+  /* quando chega uma versão nova do app, recarrega uma vez para já mostrar a novidade */
+  if(navigator.serviceWorker.controller){ let ok=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!ok){ ok=true; location.reload(); } }); } }
 </script>
 </body>
 </html>
