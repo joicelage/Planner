@@ -828,15 +828,6 @@ $("#imp").onclick=()=>$("#impFile").click();
 $("#impFile").onchange=e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.tasks||!d.cats) throw 0; if(confirm("Substituir os dados atuais por esta cópia?")){ db=Object.assign({focus:{},notes:[],habits:DEFAULT_HABITS.map(h=>({...h})),hlog:{},cfg:{aviso:10}},d); save(); renderDay(); renderCats(); toast("Dados restaurados"); } }catch(err){ toast("Arquivo inválido"); } }; r.readAsText(f); e.target.value=""; };
 $("#wipe").onclick=()=>{ if(confirm("Apagar todas as tarefas e categorias deste aparelho? Não dá para desfazer.")){ db={cats:DEFAULT_CATS.slice(),tasks:[],notes:[],habits:DEFAULT_HABITS.map(h=>({...h})),hlog:{},focus:{},cfg:{aviso:10}}; save(); renderDay(); renderCats(); toast("Tudo limpo"); } };
 
-/* primeira abertura: tarefas de exemplo */
-if(!localStorage.getItem(KEY)){
-  const t=todayKey();
-  db.tasks.push(
-    {id:uid(),titulo:"Explorar o Meu Planner 👋",cat:"pes",pri:"media",hora:"",nota:"Toque no círculo para concluir. Toque no texto para editar.",data:t,feito:false},
-    {id:uid(),titulo:"Revisar as prioridades da semana",cat:"pro",pri:"alta",hora:"09:00",nota:"",data:t,feito:false},
-    {id:uid(),titulo:"Ligar para a família",cat:"fam",pri:"media",hora:"19:30",nota:"",data:t,feito:false}
-  ); save();
-}
 renderDay();
 
 /* ---------- LEMBRETES ---------- */
